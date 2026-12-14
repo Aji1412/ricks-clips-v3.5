@@ -1,0 +1,13 @@
+{
+  "name": "2d-in-3d-shorts-engine",
+  "version": "3.5.0",
+  "description": "Reusable Three.js & Agent Skill Style Bible v3.5 for vertical 9:16 2.5D-in-3D animated short videos.",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve .",
+    "preview": "npx vite --port 5173"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}

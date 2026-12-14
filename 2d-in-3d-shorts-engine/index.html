@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D-in-3D Shorts Engine — Style Bible v3.5 Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0e1117;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      gap: 24px;
+      padding: 16px;
+    }
+    #stage-wrapper {
+      position: relative;
+      height: min(90vh, 840px);
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    #stage-container { width: 100%; height: 100%; }
+    #caption-box {
+      position: absolute;
+      left: 50%;
+      top: 74%;
+      transform: translate(-50%, -50%);
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: clamp(20px, 3.2vh, 30px);
+      color: #FFFFFF;
+      -webkit-text-stroke: 2px #0B0B0D;
+      paint-order: stroke fill;
+      text-shadow: 0 3px 6px rgba(0,0,0,0.65);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #controls-panel {
+      width: 268px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; }
+    #emotion-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stack-buttons { display: flex; flex-direction: column; gap: 8px; }
+    button {
+      background: #21262d;
+      color: #f3f4f6;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-weight: 600;
+      text-transform: capitalize;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #30363d; }
+    p.hint { font-size: 12px; color: #8b949e; line-height: 1.45; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <div id="stage-container"></div>
+    <div id="caption-box">State: neutral</div>
+  </div>
+  <div id="controls-panel">
+    <h2>Expression State Machine</h2>
+    <div id="emotion-buttons"></div>
+    <h2>Render & Shader Stack</h2>
+    <div class="stack-buttons">
+      <button id="toggle-bloom">Bloom PostFX: ON</button>
+      <button id="toggle-ink">3D Ink Outlines: ON</button>
+    </div>
+    <p class="hint">Drag to orbit Free-Cam, scroll to zoom in on Hi-DPI 2.5D character layers and wet-mud PBR reflections.</p>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

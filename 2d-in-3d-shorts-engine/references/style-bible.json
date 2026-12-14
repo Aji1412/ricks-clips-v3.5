@@ -1,0 +1,299 @@
+{
+  "style_bible_id": "2.5d_in_3d_living_pbr_diorama_v3.5",
+  "format": {
+    "aspect_ratio": "9:16",
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 30,
+    "target_duration_sec": [
+      15,
+      67
+    ]
+  },
+  "layer_1_script_and_retention": {
+    "hook_window_sec": [
+      0.0,
+      3.5
+    ],
+    "hook_formula": "Literal absurd action on frame 0 paired with paradoxical premise. Zero intro or greeting.",
+    "pivot_anchors": [
+      "You see...",
+      "Wait...",
+      "So...",
+      "But just to be sure..."
+    ],
+    "voiceover_wpm": [
+      175,
+      185
+    ],
+    "voiceover_tone": "calm, deadpan documentary storyteller with subtle ironic detachment",
+    "sentence_length_words": {
+      "mean": [
+        13,
+        18
+      ],
+      "short_punch": [
+        4,
+        11
+      ],
+      "causal_setup": [
+        18,
+        24
+      ]
+    },
+    "pause_duration_ms": [
+      150,
+      250
+    ],
+    "cut_rate_per_10s": [
+      2.5,
+      3.3
+    ],
+    "narrative_loop": [
+      {
+        "act": 1,
+        "name": "Paradox Hook",
+        "time_ratio": "0.00-0.06",
+        "goal": "Open immediate curiosity gap via literal visual action."
+      },
+      {
+        "act": 2,
+        "name": "World Rules & Escalation",
+        "time_ratio": "0.06-0.45",
+        "goal": "Establish stakes and escalate comedic tension."
+      },
+      {
+        "act": 3,
+        "name": "Skepticism / Realization Pivot",
+        "time_ratio": "0.45-0.72",
+        "goal": "Trigger eureka realization or proof test."
+      },
+      {
+        "act": 4,
+        "name": "Mechanical Cutaway & Mic-Drop",
+        "time_ratio": "0.72-1.00",
+        "goal": "Reveal mechanism via Z-plane cutaway/exploded view; end abruptly without CTA."
+      }
+    ]
+  },
+  "layer_2_visual_and_environment": {
+    "volume_layering_system": [
+      "Layer 1 (Far BG): Vivid gradient sky dome, glowing sun halo, sharp-edged painterly clouds, and distant atmospheric hill/city silhouettes.",
+      "Layer 2 (Midground): Beveled mid-poly 3D architectural dioramas, organic sculpted wet-mud courtyard with mirror puddles, hue-shifted shadow planes, and contact AO.",
+      "Layer 3 (Hero Subject): Hi-DPI multi-plane 2.5D billboard characters + multi-map PBR hero props with 3-band shading, rim light crescent, and real 3D cast shadows.",
+      "Layer 4 (Foreground & Extras): Framing geometry (posts, foliage silhouettes, foreground props) + floating golden dust particles for parallax depth."
+    ],
+    "character_rig_spec": {
+      "paradigm": "Modular 2.5D Layered Billboard Rig (Hi-DPI CanvasTextures, zero heavy runtime SVG meshes)",
+      "head_to_total_height_ratio": "1 : 3.2",
+      "proportions": {
+        "head": "Large organic oval head attached directly onto torso with ZERO neck",
+        "torso": "Vertical pill-shaped capsule, width ~90% of head width",
+        "arms": "Thin rubber-hose spline tubes (~14% of torso width, length 85%-95% of torso height) with round caps; shoulder pivots embedded inside torso capsule (zero gaps)",
+        "legs": "Long straight solid black pipe legs (110%-130% of torso height) closely spaced beneath torso"
+      },
+      "z_sublayers": [
+        "Z0: Pipe legs & contact shadow",
+        "Z1: Back hair / back headgear",
+        "Z2: Shaded pill torso with vector costume line-art",
+        "Z3: UV-atlas rubber-hose arms (embedded shoulder pivots)",
+        "Z4: Volumetric shaded oval head base with rim-light crescent",
+        "Z5: Light-responsive 512x512 CanvasTexture dynamic face layer (brows, eyes, pupils, mouth, sweatdrop)",
+        "Z6: Front hair & layered headgear"
+      ],
+      "uniform_outline": {
+        "color": "#1B1615",
+        "screen_space_px_1080p": [
+          5,
+          7
+        ]
+      },
+      "expressions": [
+        "neutral",
+        "shocked",
+        "angry",
+        "suspicious",
+        "panicked",
+        "happy",
+        "greedy"
+      ]
+    },
+    "color_palette_60_30_10": {
+      "rule": "60% living atmospheric midtones, 30% rich structural tones, 10% high-chroma focal accents. Hue-shift shadows cooler/deeper and highlights warmer. Never use dead grey.",
+      "human_skin_tones": {
+        "warmCream": {
+          "lit": "#FFE0BE",
+          "base": "#F2C9A0",
+          "shadow": "#C98E68",
+          "ao": "#9C6245"
+        },
+        "goldenTan": {
+          "lit": "#F0BD92",
+          "base": "#D89F72",
+          "shadow": "#A66A46",
+          "ao": "#7A462B"
+        },
+        "nusantaraBrown": {
+          "lit": "#BD7F59",
+          "base": "#9F6442",
+          "shadow": "#6E3E26",
+          "ao": "#4B2717"
+        }
+      },
+      "environment": {
+        "daySkyZenith": "#2860C2",
+        "daySkyHorizon": "#8EC5F2",
+        "goldenHorizon": "#F6C68E",
+        "nightSkyZenith": "#111C38",
+        "nightSkyHorizon": "#223663",
+        "municipalTeal": "#109A8E",
+        "municipalTealShadow": "#095F5C",
+        "terracottaBrick": "#C45D3B",
+        "terracottaShadow": "#7A3524",
+        "wetMud": "#6B442A",
+        "wetMudShadow": "#3D2417",
+        "tintedAsphalt": "#4B4852"
+      },
+      "accents_and_lights": {
+        "focalYellow": "#FFD41F",
+        "hiVisLime": "#C6F51D",
+        "signalCrimson": "#D92332",
+        "marqueeEmerald": "#18A85B",
+        "sweatCyan": "#7CD6FF",
+        "daySunRim": "#FFD78A",
+        "coolSkyFill": "#5E7CA8",
+        "nightMoonRim": "#7AC8FF",
+        "practicalAmber": "#FFAE36",
+        "captionFill": "#FFFFFF",
+        "captionStroke": "#0B0B0D"
+      }
+    },
+    "materials_and_shaders": {
+      "pbr_maps": [
+        "Albedo (FBM procedural grain)",
+        "TangentNormal",
+        "RoughnessVariation",
+        "CavityAO (uv0)"
+      ],
+      "puddles_and_clearcoat": {
+        "roughness": [
+          0.04,
+          0.12
+        ],
+        "clearcoat": 1.0,
+        "ior": 1.5
+      },
+      "metals": {
+        "metalness": [
+          0.88,
+          0.96
+        ],
+        "roughness": [
+          0.14,
+          0.3
+        ]
+      },
+      "tactile_matte": {
+        "roughness": [
+          0.42,
+          0.88
+        ],
+        "cavity_ink_darkening": true
+      },
+      "post_processing": {
+        "composer": "EffectComposer + RenderPass + UnrealBloomPass + OutputPass",
+        "tone_mapping": "ACESFilmic",
+        "selective_bloom": {
+          "threshold": 1.05,
+          "strength": 0.28,
+          "radius": 0.55
+        },
+        "film_grain": false,
+        "crt_scanlines": false
+      }
+    },
+    "lighting_setup": {
+      "daytime_golden_hour": {
+        "sun_elevation_deg": [
+          12,
+          22
+        ],
+        "sun_azimuth_role": "3/4 back-side key for long ground shadows and warm amber rim light",
+        "rim_fill": "Warm golden back-rim directional accent (#FFD78A)",
+        "fill": "Cool cobalt-slate hemisphere fill (#5E7CA8)",
+        "contact_ao": true
+      },
+      "nighttime": {
+        "moon_key": "#94B8E6",
+        "practical_lanterns": "#FFAE36"
+      }
+    }
+  },
+  "layer_3_cinematography_and_camera": {
+    "safe_zones": {
+      "focal_subject_y_pct": [
+        35,
+        55
+      ],
+      "caption_band_y_pct": [
+        72,
+        75
+      ],
+      "bottom_ui_clearance_pct": 20
+    },
+    "easing_curves": {
+      "standard_dolly": [
+        0.42,
+        0.0,
+        0.2,
+        1.0
+      ],
+      "reveal_zoom": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "overshoot_pop": [
+        0.34,
+        1.56,
+        0.64,
+        1.0
+      ]
+    },
+    "impact_shake_ms": [
+      150,
+      250
+    ]
+  },
+  "layer_4_motion_and_typography": {
+    "emotion_squash_stretch": {
+      "impulse": 0.16,
+      "frequency": 26.0,
+      "damping": 9.5,
+      "head_follow_delay": 0.04
+    },
+    "captions": {
+      "font_family": "'Rubik', 'Montserrat', sans-serif",
+      "weight": 900,
+      "casing": "Sentence case",
+      "fill": "#FFFFFF",
+      "stroke": "#0B0B0D",
+      "position_y_pct": 74,
+      "words_per_chunk": [
+        1,
+        2
+      ],
+      "karaoke_highlight": false
+    }
+  },
+  "layer_5_signature_quirks": [
+    "Modular 2.5D layered characters with 1:3.2 head-to-height ratio, zero neck, pill torso, rubber-hose arms, and real 3D cast shadows.",
+    "Z-plane 'Museum Diorama' architectural cutaways and precision exploded-view reveals.",
+    "Unmentioned background visual gags for high rewatch retention.",
+    "Mirror-smooth stylized puddle reflections paired with painterly sharp-edged clouds and hand-inked cavity lines.",
+    "Deadpan documentary narration contrasted against crisp slapstick foley."
+  ]
+}
