@@ -1,0 +1,226 @@
+{
+  "title": "Episode 02 \u2014 Why Astronauts Can't Flush in Space",
+  "bpm": 126,
+  "storytellingFramework": "4-Act Scientific Paradox (Impossible Consequence -> Mission Control -> Hidden Mechanism -> Ironic Loop)",
+  "shots": [
+    {
+      "id": "space_1_hook",
+      "label": "Shot 1 \u2022 Hook Kabin Orbit",
+      "durationSec": 3.4,
+      "biome": "scifi",
+      "storyBeat": {
+        "act": "ACT 1 \u2022 PARADOX HOOK",
+        "bridgeType": "IF_ABSURD_CONSEQUENCE",
+        "bridgeNote": "Rumus 'If [aksi sepele], [konsekuensi ekstrem]' langsung di 0:00 dengan ekspresi santai yang kontras."
+      },
+      "set": {
+        "type": "space_cabin",
+        "screenMode": "scifi_alert",
+        "signs": [
+          {
+            "title": "ZERO-G TOILET",
+            "subtitle": "DO NOT PRESS RED LEVER",
+            "bgHex": "#E53935",
+            "textHex": "#FFFFFF",
+            "pos": [
+              -1.05,
+              1.0,
+              -1.72
+            ],
+            "withPost": false
+          }
+        ]
+      },
+      "cameraPreset": "stage_push",
+      "sfxCues": [
+        {
+          "at": 0.3,
+          "type": "beep",
+          "volume": 0.6
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.1,
+          "text": "If you flush"
+        },
+        {
+          "start": 1.1,
+          "end": 2.2,
+          "text": "on a spaceship,"
+        },
+        {
+          "start": 2.2,
+          "end": 3.4,
+          "text": "you're lost."
+        }
+      ],
+      "characters": [
+        {
+          "name": "Astronaut",
+          "skin": "cream_warm",
+          "outfitColor": "#FF7A1A",
+          "hat": "none",
+          "rightProp": "mug",
+          "expression": "happy",
+          "expressionAfter": {
+            "atSec": 2.0,
+            "expression": "shocked"
+          },
+          "pose": "hold_prop",
+          "poseAfter": {
+            "atSec": 2.0,
+            "pose": "shocked"
+          },
+          "talkSync": true,
+          "posFrom": [
+            -0.2,
+            0,
+            0.2
+          ],
+          "rotY": 0.15
+        }
+      ]
+    },
+    {
+      "id": "space_2_control",
+      "label": "Shot 2 \u2022 Mission Control",
+      "durationSec": 3.6,
+      "biome": "scifi",
+      "storyBeat": {
+        "act": "ACT 2 \u2022 WORLD RULES",
+        "bridgeType": "YOU_SEE_VERBAL_PIVOT",
+        "bridgeNote": "Masuk dengan 'You see,' ke layar diegetik NO GO untuk menetapkan aturan keras dunia cerita."
+      },
+      "set": {
+        "type": "security_room",
+        "screenMode": "scifi_alert",
+        "signs": [
+          {
+            "title": "MISSION CONTROL",
+            "subtitle": "HOLD IT UNTIL RE-ENTRY",
+            "bgHex": "#56CCF2",
+            "pos": [
+              -1.35,
+              0,
+              -0.7
+            ],
+            "rotY": 0.32,
+            "withPost": true
+          }
+        ]
+      },
+      "cameraPreset": "screen_reveal",
+      "sfxCues": [
+        {
+          "at": 0.2,
+          "type": "beep",
+          "volume": 0.7
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.1,
+          "text": "You see,"
+        },
+        {
+          "start": 1.1,
+          "end": 2.3,
+          "text": "Mission Control"
+        },
+        {
+          "start": 2.3,
+          "end": 3.6,
+          "text": "forbids flushing."
+        }
+      ],
+      "characters": [
+        {
+          "name": "FlightDirector",
+          "skin": "brown_deep",
+          "outfitColor": "#2C3E50",
+          "hat": "none",
+          "rightProp": "mug",
+          "expression": "angry",
+          "pose": "hold_prop",
+          "talkSync": true,
+          "posFrom": [
+            0.4,
+            0,
+            0.15
+          ],
+          "rotY": -0.25
+        }
+      ]
+    },
+    {
+      "id": "space_3_reveal",
+      "label": "Shot 3 \u2022 Kristal Es Orbit",
+      "durationSec": 3.8,
+      "biome": "scifi",
+      "storyBeat": {
+        "act": "ACT 3 & 4 \u2022 MECHANICAL REVEAL",
+        "bridgeType": "CAUSE_EFFECT_PAYOFF",
+        "bridgeNote": "Tutup loop: limbah beku menjadi ribuan kristal es berkilau yang menipu sensor navigasi bintang."
+      },
+      "set": {
+        "type": "space_cabin",
+        "screenMode": "scifi_alert"
+      },
+      "cameraPreset": "high_crane_swoop",
+      "sfxCues": [
+        {
+          "at": 0.15,
+          "type": "whoosh",
+          "volume": 0.65
+        },
+        {
+          "at": 2.2,
+          "type": "pop",
+          "volume": 0.6
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.2,
+          "text": "Frozen droplets"
+        },
+        {
+          "start": 1.2,
+          "end": 2.4,
+          "text": "glow like"
+        },
+        {
+          "start": 2.4,
+          "end": 3.8,
+          "text": "fake stars."
+        }
+      ],
+      "characters": [
+        {
+          "name": "Pilot",
+          "skin": "brown_tan",
+          "outfitColor": "#F2C94C",
+          "hat": "none",
+          "rightProp": "flashlight",
+          "expression": "nervous",
+          "expressionAfter": {
+            "atSec": 2.1,
+            "expression": "shocked"
+          },
+          "pose": "shocked",
+          "talkSync": true,
+          "posFrom": [
+            0.1,
+            0,
+            0.25
+          ],
+          "rotY": -0.1
+        }
+      ]
+    }
+  ]
+}

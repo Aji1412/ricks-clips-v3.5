@@ -1,0 +1,239 @@
+{
+  "title": "Episode 03 \u2014 The Spike Effect (Urban Psychology)",
+  "bpm": 118,
+  "storytellingFramework": "4-Act Behavioral Twist (Absurd Proposal -> Failed Normal Fixes -> Shock Test -> Ironic Result)",
+  "shots": [
+    {
+      "id": "spike_1_hook",
+      "label": "Shot 1 \u2022 Jalanan Kota Kacau",
+      "durationSec": 3.6,
+      "biome": "urban_day",
+      "storyBeat": {
+        "act": "ACT 1 \u2022 PARADOX HOOK",
+        "bridgeType": "IF_ABSURD_CONSEQUENCE",
+        "bridgeNote": "Buka dengan ide berbahaya yang terdengar bodoh tapi justru menyelamatkan nyawa + sight gag papan bengkel."
+      },
+      "set": {
+        "type": "urban_street",
+        "carColor": "#9E1B32",
+        "signs": [
+          {
+            "title": "STOP! PLEASE!",
+            "subtitle": "BUMPERTON BODY REPAIR",
+            "bgHex": "#E53935",
+            "textHex": "#FFFFFF",
+            "pos": [
+              1.35,
+              0,
+              -0.75
+            ],
+            "rotY": -0.32,
+            "withPost": true
+          }
+        ],
+        "props": [
+          {
+            "type": "barrel",
+            "color": "#FF7A1A",
+            "pos": [
+              -1.25,
+              0,
+              0.6
+            ]
+          }
+        ]
+      },
+      "cameraPreset": "high_crane_swoop",
+      "sfxCues": [
+        {
+          "at": 0.4,
+          "type": "whoosh",
+          "volume": 0.65
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.2,
+          "text": "Add a spike"
+        },
+        {
+          "start": 1.2,
+          "end": 2.4,
+          "text": "to every wheel,"
+        },
+        {
+          "start": 2.4,
+          "end": 3.6,
+          "text": "and crashes drop."
+        }
+      ],
+      "characters": [
+        {
+          "name": "TrafficOfficer",
+          "skin": "cream_light",
+          "outfitColor": "#C8E628",
+          "hat": "guard_cap",
+          "rightProp": "none",
+          "expression": "nervous",
+          "pose": "shocked",
+          "talkSync": true,
+          "posFrom": [
+            0.35,
+            0,
+            0.55
+          ],
+          "rotY": -0.2
+        }
+      ]
+    },
+    {
+      "id": "spike_2_cctv",
+      "label": "Shot 2 \u2022 Pantauan CCTV",
+      "durationSec": 3.4,
+      "biome": "institutional",
+      "storyBeat": {
+        "act": "ACT 2 & 3 \u2022 YOU SEE PIVOT",
+        "bridgeType": "YOU_SEE_VERBAL_PIVOT",
+        "bridgeNote": "Jelaskan Risk Compensation Theory (otak manusia merasa terlalu aman saat fitur keselamatan ditambah)."
+      },
+      "set": {
+        "type": "security_room",
+        "screenMode": "cctv",
+        "signs": [
+          {
+            "title": "DAYS SAFE: 0",
+            "subtitle": "NEW RECORD SOON?",
+            "bgHex": "#F5D033",
+            "pos": [
+              -1.35,
+              0,
+              -0.65
+            ],
+            "rotY": 0.28,
+            "withPost": true
+          }
+        ]
+      },
+      "cameraPreset": "screen_reveal",
+      "sfxCues": [
+        {
+          "at": 0.2,
+          "type": "beep",
+          "volume": 0.55
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": "You see,"
+        },
+        {
+          "start": 1.0,
+          "end": 2.2,
+          "text": "feeling safe"
+        },
+        {
+          "start": 2.2,
+          "end": 3.4,
+          "text": "makes us reckless."
+        }
+      ],
+      "characters": [
+        {
+          "name": "Analyst",
+          "skin": "brown_deep",
+          "outfitColor": "#2C3E50",
+          "hat": "none",
+          "rightProp": "mug",
+          "expression": "suspicious",
+          "pose": "hold_prop",
+          "talkSync": true,
+          "posFrom": [
+            0.38,
+            0,
+            0.2
+          ],
+          "rotY": -0.25
+        }
+      ]
+    },
+    {
+      "id": "spike_3_payoff",
+      "label": "Shot 3 \u2022 Taksi Super Patuh",
+      "durationSec": 3.5,
+      "biome": "urban_day",
+      "storyBeat": {
+        "act": "ACT 4 \u2022 IRONIC PAYOFF",
+        "bridgeType": "IRONIC_CALLBACK",
+        "bridgeNote": "Kembali ke jalanan yang sama, tapi kini semua mengemudi super pelan \u2014 skor aman melesat ke 30 hari."
+      },
+      "set": {
+        "type": "urban_street",
+        "carColor": "#F5D033",
+        "signs": [
+          {
+            "title": "DAYS SAFE: 30",
+            "subtitle": "DRIVING AT 5 MPH",
+            "bgHex": "#3DDC97",
+            "pos": [
+              1.35,
+              0,
+              -0.75
+            ],
+            "rotY": -0.32,
+            "withPost": true
+          }
+        ]
+      },
+      "cameraPreset": "trucking_pan",
+      "sfxCues": [
+        {
+          "at": 0.5,
+          "type": "pop",
+          "volume": 0.7
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.1,
+          "text": "Give it a month,"
+        },
+        {
+          "start": 1.1,
+          "end": 2.3,
+          "text": "everyone drives"
+        },
+        {
+          "start": 2.3,
+          "end": 3.5,
+          "text": "like a saint."
+        }
+      ],
+      "characters": [
+        {
+          "name": "HappyOfficer",
+          "skin": "brown_tan",
+          "outfitColor": "#C8E628",
+          "hat": "guard_cap",
+          "rightProp": "mug",
+          "expression": "smug",
+          "expressionAfter": {
+            "atSec": 1.5,
+            "expression": "wink"
+          },
+          "pose": "celebrate",
+          "talkSync": true,
+          "posFrom": [
+            -0.3,
+            0,
+            0.5
+          ],
+          "rotY": 0.15
+        }
+      ]
+    }
+  ]
+}

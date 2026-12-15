@@ -1,0 +1,376 @@
+{
+  "title": "Episode 01 \u2014 The Prisoner Who Tunneled Into a Bank",
+  "bpm": 122,
+  "storytellingFramework": "4-Act Paradox Loop (Hook -> Context/Trap -> Escalation -> Cutaway Reveal)",
+  "shots": [
+    {
+      "id": "shot_1_hook",
+      "label": "Shot 1 \u2022 Hook Sel Penjara",
+      "durationSec": 3.5,
+      "biome": "institutional",
+      "storyBeat": {
+        "act": "ACT 1 \u2022 PARADOX HOOK",
+        "bridgeType": "SUBVERTED_ACTION",
+        "bridgeNote": "Buka langsung di tengah aksi menggali + klaim paradoks (bukan menuju kebebasan) \u2192 potong dengan cross-dissolve 0.35s ke potongan bawah tanah."
+      },
+      "crossDissolveSec": 0.35,
+      "set": {
+        "type": "prison_cell",
+        "actionAtSec": 0.95,
+        "signs": [
+          {
+            "title": "A.A.C. SHOVEL CO.",
+            "subtitle": "NO DIGGING AFTER 9PM",
+            "bgHex": "#E8DFCA",
+            "pos": [
+              -1.15,
+              2.05,
+              -1.84
+            ],
+            "withPost": false
+          }
+        ]
+      },
+      "cameraPreset": "stage_push",
+      "camera": {
+        "fovStart": 42,
+        "fovEnd": 38,
+        "posFrom": [
+          0.3,
+          2.35,
+          4.3
+        ],
+        "posTo": [
+          0.1,
+          1.85,
+          3.3
+        ],
+        "lookAtFrom": [
+          0.0,
+          0.95,
+          0.0
+        ],
+        "lookAtTo": [
+          0.1,
+          0.72,
+          0.1
+        ],
+        "shake": {
+          "start": 0.28,
+          "end": 0.48,
+          "intensity": 0.14
+        }
+      },
+      "sfxCues": [
+        {
+          "at": 0.9,
+          "type": "shovel_hit",
+          "volume": 0.85
+        },
+        {
+          "at": 1.02,
+          "type": "pop",
+          "volume": 0.65
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": "He dug"
+        },
+        {
+          "start": 1.0,
+          "end": 2.1,
+          "text": "a tunnel"
+        },
+        {
+          "start": 2.1,
+          "end": 3.5,
+          "text": "under his cell."
+        }
+      ],
+      "characters": [
+        {
+          "name": "PrisonerHook",
+          "skin": "cream_warm",
+          "outfitColor": "#E67E22",
+          "hat": "beanie",
+          "rightProp": "shovel",
+          "expression": "smug",
+          "expressionAfter": {
+            "atSec": 1.3,
+            "expression": "happy"
+          },
+          "pose": "dig",
+          "talkSync": true,
+          "posFrom": [
+            -0.35,
+            0,
+            0.05
+          ],
+          "rotY": 0.28
+        }
+      ]
+    },
+    {
+      "id": "shot_2_cutaway",
+      "label": "Shot 2 \u2022 Ant-Farm Cutaway",
+      "durationSec": 4.0,
+      "biome": "urban_day",
+      "storyBeat": {
+        "act": "ACT 2 \u2022 CONTEXT ANCHOR",
+        "bridgeType": "SPATIAL_CUTAWAY_BRIDGE",
+        "bridgeNote": "Jawab rasa penasaran Shot 1 secara visual (Ant-Farm Dolly Out): tunjukkan terowongan mengarah ke brankas, sambil membuka paradoks baru."
+      },
+      "fadeInSec": 0.25,
+      "set": {
+        "type": "ant_farm_cutaway"
+      },
+      "cameraPreset": "cutaway_dolly_out",
+      "sfxCues": [
+        {
+          "at": 0.06,
+          "type": "whoosh",
+          "volume": 0.65
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.1,
+          "text": "Yet it"
+        },
+        {
+          "start": 1.1,
+          "end": 2.2,
+          "text": "didn't lead"
+        },
+        {
+          "start": 2.2,
+          "end": 4.0,
+          "text": "to freedom."
+        }
+      ],
+      "characters": [
+        {
+          "name": "TunnelCrawler",
+          "skin": "brown_tan",
+          "outfitColor": "#E67E22",
+          "hat": "robber_mask",
+          "expression": "nervous",
+          "pose": "crawl",
+          "talkSync": true,
+          "posFrom": [
+            -2.2,
+            -2.92,
+            -0.75
+          ],
+          "posTo": [
+            2.1,
+            -2.92,
+            -0.75
+          ],
+          "rotY": 1.57,
+          "scale": 0.68
+        },
+        {
+          "name": "StreetGuard",
+          "skin": "cream_light",
+          "outfitColor": "#263B59",
+          "hat": "guard_cap",
+          "rightProp": "mug",
+          "expression": "neutral",
+          "pose": "walk",
+          "talkSync": false,
+          "posFrom": [
+            -1.4,
+            0.02,
+            -0.7
+          ],
+          "posTo": [
+            1.4,
+            0.02,
+            -0.7
+          ],
+          "rotY": 0,
+          "scale": 0.76
+        }
+      ]
+    },
+    {
+      "id": "shot_3_xray",
+      "label": "Shot 3 \u2022 Layar X-Ray",
+      "durationSec": 3.5,
+      "biome": "institutional",
+      "storyBeat": {
+        "act": "ACT 3 \u2022 YOU SEE PIVOT",
+        "bridgeType": "YOU_SEE_VERBAL_PIVOT",
+        "bridgeNote": "Gunakan frasa sakti 'You see,' untuk melompat dari masalah ke twist pelaku sebenarnya lewat layar diegetik X-Ray."
+      },
+      "crossDissolveSec": 0.35,
+      "set": {
+        "type": "security_room",
+        "screenMode": "xray",
+        "signs": [
+          {
+            "title": "STAFF EXIT",
+            "subtitle": "DEFINITELY JUST LUNCH",
+            "bgHex": "#F5D033",
+            "pos": [
+              -1.35,
+              0,
+              -0.7
+            ],
+            "rotY": 0.3,
+            "withPost": true
+          }
+        ]
+      },
+      "cameraPreset": "screen_reveal",
+      "sfxCues": [
+        {
+          "at": 0.25,
+          "type": "beep",
+          "volume": 0.55
+        },
+        {
+          "at": 1.8,
+          "type": "pop",
+          "volume": 0.55
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.1,
+          "text": "You see,"
+        },
+        {
+          "start": 1.1,
+          "end": 2.2,
+          "text": "the guards"
+        },
+        {
+          "start": 2.2,
+          "end": 3.5,
+          "text": "were in on it."
+        }
+      ],
+      "characters": [
+        {
+          "name": "DeepSkinGuard",
+          "skin": "brown_deep",
+          "outfitColor": "#1F3352",
+          "hat": "guard_cap",
+          "rightProp": "lunchbox",
+          "expression": "smug",
+          "expressionAfter": {
+            "atSec": 1.8,
+            "expression": "wink"
+          },
+          "pose": "hold_prop",
+          "talkSync": true,
+          "posFrom": [
+            0.35,
+            0,
+            0.15
+          ],
+          "rotY": -0.22
+        }
+      ]
+    },
+    {
+      "id": "shot_4_payoff",
+      "label": "Shot 4 \u2022 Pohon Baja",
+      "durationSec": 3.5,
+      "biome": "battlefield",
+      "storyBeat": {
+        "act": "ACT 4 \u2022 IRONIC PAYOFF",
+        "bridgeType": "MECHANICAL_CUTAWAY_REVEAL",
+        "bridgeNote": "Tutup loop cerita dengan pembuktian mekanis (cangkang pohon terbelah membuka baja) + SFX metallic_clank."
+      },
+      "fadeInSec": 0.25,
+      "set": {
+        "type": "battlefield_mud",
+        "actionAtSec": 0.8
+      },
+      "cameraPreset": "high_crane_swoop",
+      "camera": {
+        "fovStart": 40,
+        "fovEnd": 34,
+        "posFrom": [
+          -1.4,
+          1.8,
+          4.5
+        ],
+        "posTo": [
+          0.4,
+          1.55,
+          3.55
+        ],
+        "lookAtFrom": [
+          0.0,
+          1.15,
+          -0.3
+        ],
+        "lookAtTo": [
+          0.35,
+          1.25,
+          -0.6
+        ]
+      },
+      "sfxCues": [
+        {
+          "at": 0.82,
+          "type": "metallic_clank",
+          "volume": 0.72
+        },
+        {
+          "at": 1.4,
+          "type": "pop",
+          "volume": 0.55
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.0,
+          "end": 1.1,
+          "text": "Even the"
+        },
+        {
+          "start": 1.1,
+          "end": 2.2,
+          "text": "fake tree"
+        },
+        {
+          "start": 2.2,
+          "end": 3.5,
+          "text": "was armor."
+        }
+      ],
+      "characters": [
+        {
+          "name": "BattlefieldScout",
+          "skin": "brown_tan",
+          "outfitColor": "#7D7445",
+          "hat": "helmet",
+          "rightProp": "flashlight",
+          "expression": "shocked",
+          "pose": "hold_prop",
+          "poseAfter": {
+            "atSec": 1.4,
+            "pose": "shocked"
+          },
+          "talkSync": true,
+          "posFrom": [
+            -0.65,
+            0.04,
+            0.4
+          ],
+          "rotY": 0.35
+        }
+      ]
+    }
+  ]
+}

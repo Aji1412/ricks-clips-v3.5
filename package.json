@@ -1,0 +1,18 @@
+{
+  "name": "diorama-explainer-engine",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Three.js 2.5D Stylized Diorama Explainer Engine (9:16 Vertical Shorts) with Cream & Brown Skin Palettes, Noodle Limbs, Ant-Farm Cutaway, Diegetic Screens, and Deterministic Timeline.",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "serve": "npx --yes serve . -l 5173",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

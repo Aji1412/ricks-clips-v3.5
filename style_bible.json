@@ -1,0 +1,257 @@
+{
+  "spec_version": "1.3.0",
+  "engine_name": "DioramaExplainerEngine",
+  "target_engine": "Three.js (WebGL2)",
+  "aspect_ratio": "9:16",
+  "resolution_target": [
+    1080,
+    1920
+  ],
+  "runtime_target_sec": [
+    60,
+    180
+  ],
+  "storytelling": {
+    "setting": "Original fiction in a carefully researched Majapahit-era Java setting; the home village and characters are invented.",
+    "episode_duration_sec": [
+      60,
+      180
+    ],
+    "stories_per_chapter": [
+      5,
+      10
+    ],
+    "chapter_geography_cycle": [
+      "Randi's home village",
+      "neighboring settlements and their shared routes",
+      "return home to face consequences",
+      "a wider regional or administrative scale",
+      "return home with cumulative consequences"
+    ],
+    "episode_arc": [
+      "visual hook",
+      "specific social problem",
+      "Randi's clever but incomplete plan",
+      "reversal that exposes who bears the cost",
+      "earned resolution and a consequence or hook for the next story"
+    ],
+    "historical_evidence_labels": [
+      "documented source",
+      "evidence-based reconstruction",
+      "fictional invention"
+    ],
+    "originality_rule": "Use broad comedic problem-solving dynamics only; create original characters, situations, dialogue, and visual gags."
+  },
+  "renderer": {
+    "tone_mapping": "ACESFilmicToneMapping",
+    "output_color_space": "SRGBColorSpace",
+    "shadow_map": "PCFSoftShadowMap_2048",
+    "post_fx": {
+      "bloom": {
+        "enabled": true,
+        "threshold": 0.88,
+        "strength": 0.42,
+        "radius": 0.35
+      },
+      "global_grain_or_crt": false
+    }
+  },
+  "character_rig": {
+    "geometry": "true_3d_flattened_capsule_torso_and_ellipsoid_head_360_turnable",
+    "material": {
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "castShadow": true,
+      "receiveShadow": true
+    },
+    "outline": {
+      "method": "inverted_hull_BackSide",
+      "color": "#15151A",
+      "scale": 1.045
+    },
+    "skin_palette_hex": {
+      "cream_light": {
+        "label": "Krem Terang",
+        "base": "#F6DEC2",
+        "shadow": "#D8B28E",
+        "rim": "#FFF0DC",
+        "require_white_sclera": false
+      },
+      "cream_warm": {
+        "label": "Krem Hangat",
+        "base": "#E8C39E",
+        "shadow": "#C4946A",
+        "rim": "#F7DBC0",
+        "require_white_sclera": false
+      },
+      "brown_tan": {
+        "label": "Coklat Sawo Matang",
+        "base": "#C68B59",
+        "shadow": "#966138",
+        "rim": "#DFA878",
+        "require_white_sclera": false
+      },
+      "brown_deep": {
+        "label": "Coklat Gelap",
+        "base": "#8D5524",
+        "shadow": "#5E3614",
+        "rim": "#B0723C",
+        "require_white_sclera": true
+      }
+    },
+    "noodle_limbs": {
+      "curve": "3pt_CatmullRomCurve3(shoulder_elbowPole_handTarget)",
+      "mesh": "TubeGeometry_radius_0.04_with_endcap_spheres",
+      "bend_modes": [
+        "soft_C_relaxed",
+        "sharp_V_prop_grip",
+        "allow_comedic_stretch"
+      ],
+      "default_color_hex": "#1A1614",
+      "skin_matched_requires_outline": true
+    },
+    "face_animation": {
+      "method": "curved_front_patch_CanvasTexture_swap",
+      "interpolation": "stepped_constant",
+      "step_fps": 10,
+      "sclera_hex": "#F8F6F0",
+      "ink_hex": "#15151A",
+      "sweat_hex": "#8CD8F8"
+    }
+  },
+  "biomes": {
+    "institutional": {
+      "bg": "#2C3E50",
+      "surface": "#4A6572",
+      "accent": "#E67E22",
+      "rim": "#FF9F1C",
+      "fog": "#22303F"
+    },
+    "scifi": {
+      "bg": "#0B1026",
+      "surface": "#1F273B",
+      "accent": "#FF7A1A",
+      "rim": "#56CCF2",
+      "fog": "#090D20"
+    },
+    "urban_day": {
+      "bg": "#63A4E8",
+      "surface": "#5A5E63",
+      "accent": "#C8E628",
+      "rim": "#FFFFFF",
+      "fog": "#8EC0F0"
+    },
+    "battlefield": {
+      "bg": "#44628A",
+      "surface": "#5C3D2E",
+      "accent": "#7D7445",
+      "rim": "#FFB703",
+      "fog": "#5B6D7D"
+    }
+  },
+  "cutaway_architecture": {
+    "z_layers": {
+      "above_ground": "Y>0_Z<=0_full_3d_perspective_street",
+      "front_strata_mask": "Y<=0_Z=0_flat_cutout_mesh_castShadow_false",
+      "underground_cavity": "Y<=0_Z=-0.08_to_-2.5_3d_u_trough_tunnel_and_vault_room"
+    },
+    "strata_hex": [
+      "#B98B56",
+      "#F2D29B",
+      "#DE7A48",
+      "#B5B2C2"
+    ],
+    "camera_fov_deg": [
+      24,
+      28
+    ]
+  },
+  "cinematography": {
+    "fov_stage_deg": [
+      35,
+      45
+    ],
+    "fov_cutaway_deg": [
+      24,
+      28
+    ],
+    "camera_easing": "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
+    "prop_overshoot_easing": "cubic-bezier(0.34, 1.56, 0.64, 1.0)",
+    "idle_motion_rule": "never_static_over_1.5s",
+    "avg_shot_length_sec": 2.6,
+    "cross_dissolve_sec": 0.4
+  },
+  "caption_layer": {
+    "renderer": "2D_DOM_and_Canvas_composite",
+    "y_position_percent": 74,
+    "font_family": "Montserrat, Rubik, Inter, system-ui, sans-serif",
+    "font_weight": 900,
+    "fill_hex": "#FFFFFF",
+    "stroke_hex": "#000000",
+    "stroke_px_1080p": 6,
+    "words_per_chunk": [
+      1,
+      3
+    ]
+  },
+  "audio_tts_beat_sync": {
+    "voiceover_formats": [
+      "mp3",
+      "wav",
+      "ogg"
+    ],
+    "transcript_formats": [
+      "plain_script_wpm",
+      "srt_vtt",
+      "elevenlabs_whisper_word_json"
+    ],
+    "default_wpm": 185,
+    "rms_envelope_hz": 60,
+    "mouth_sync": "stepped_3_state_10fps_cartoon_mouth",
+    "bgm_beat_grid": {
+      "default_bpm": 122,
+      "beat_camera_fov_punch_deg": 1.35,
+      "built_in_synth_bgm": true,
+      "auto_bpm_estimator": true
+    },
+    "procedural_sfx": [
+      "shovel_hit",
+      "pop",
+      "whoosh",
+      "beep",
+      "metallic_clank",
+      "beat_tick"
+    ],
+    "webm_audio_muxing": true
+  },
+  "json_scene_editor": {
+    "no_code_workflow": true,
+    "available_sets": [
+      "prison_cell",
+      "ant_farm_cutaway",
+      "security_room",
+      "battlefield_mud",
+      "space_cabin",
+      "urban_street",
+      "empty_stage"
+    ],
+    "camera_presets": [
+      "stage_push",
+      "cutaway_dolly_out",
+      "screen_reveal",
+      "high_crane_swoop",
+      "trucking_pan"
+    ],
+    "storytelling_acts": [
+      "ACT 1 \u2022 PARADOX HOOK",
+      "ACT 2 \u2022 CONTEXT ANCHOR",
+      "ACT 3 \u2022 YOU SEE PIVOT",
+      "ACT 4 \u2022 IRONIC PAYOFF"
+    ],
+    "templates": [
+      "src/scenes/templates/ep01_prison_heist.json",
+      "src/scenes/templates/ep02_space_flush.json",
+      "src/scenes/templates/ep03_spike_effect.json"
+    ]
+  }
+}

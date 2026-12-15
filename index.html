@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diorama Explainer Engine v1.3 — JSON Scene Editor & Story Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0c1018;
+      --panel: #141a26;
+      --border: #252f42;
+      --text: #e9eef6;
+      --muted: #8b9bb4;
+      --accent: #ff9f1c;
+      --cyan: #56ccf2;
+      --green: #3ddc97;
+      --danger: #ef5350;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 430px;
+    }
+    @media (max-width: 980px) {
+      body { grid-template-columns: 1fr; overflow-y: auto; height: auto; }
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at 50% 35%, #182235, #0a0d14 75%);
+      position: relative;
+      gap: 10px;
+    }
+    .phone-frame {
+      position: relative;
+      height: min(85vh, 820px);
+      aspect-ratio: 9 / 16;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #2b374d;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+      background: #000;
+    }
+    #glCanvas { width: 100%; height: 100%; display: block; }
+    #dissolveVeil {
+      position: absolute;
+      inset: 0;
+      background: #0b0f19;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #captionOverlay {
+      position: absolute;
+      left: 50%;
+      top: 74%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(22px, 3.6vh, 36px);
+      line-height: 1.1;
+      color: #ffffff;
+      -webkit-text-stroke: 2.5px #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      user-select: none;
+    }
+    .hud-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(12, 16, 24, 0.74);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    .hud-left { display: flex; align-items: center; gap: 7px; }
+    .beat-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #334155;
+      transition: transform 0.05s;
+    }
+    .hud-pill span.tag { color: var(--cyan); }
+    .story-pill {
+      position: absolute;
+      top: 46px;
+      left: 12px;
+      right: 12px;
+      font-size: 10px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(20, 26, 38, 0.72);
+      border: 1px solid rgba(255, 159, 28, 0.35);
+      color: #ffe2b3;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .meter-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      height: 5px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #speechMeterFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--accent));
+      transition: width 0.05s linear;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 13px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+    }
+    .brand h1 { font-size: 14.5px; font-weight: 700; }
+    .brand small { color: var(--accent); font-weight: 700; font-size: 10.5px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #0d121c;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 7px 3px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #111; }
+
+    .card {
+      background: #101622;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card h2 {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+    button.btn {
+      background: #1c2536;
+      color: var(--text);
+      border: 1px solid #2e3b54;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button.btn:hover { background: #26334a; border-color: var(--cyan); }
+    button.btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    button.btn.danger { background: #3b1c22; color: #ff9a9e; border-color: #6b2b36; }
+    button.btn.active { border-color: var(--cyan); background: #193146; color: var(--cyan); }
+
+    select, input[type="range"], input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: #0d121c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-family: inherit;
+    }
+    textarea.json-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      min-height: 210px;
+      line-height: 1.4;
+      color: #b8e3ff;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.35; }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    #waveformCanvas {
+      width: 100%;
+      height: 54px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .skin-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #141c2b;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .skin-chip.active { border-color: var(--accent); background: #232018; }
+    .swatch {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #15151a;
+      flex-shrink: 0;
+    }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px;
+      color: #9ed9ff;
+      word-break: break-all;
+      user-select: all;
+    }
+    .badge { font-size: 10.5px; color: var(--green); font-weight: 600; }
+    .badge.err { color: var(--danger); }
+    .shot-pill-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <main class="stage-wrap">
+    <div class="phone-frame">
+      <canvas id="glCanvas"></canvas>
+      <div id="dissolveVeil"></div>
+      <div id="captionOverlay"></div>
+      <div class="hud-pill">
+        <div class="hud-left">
+          <span class="beat-led" id="beatLed"></span>
+          <span class="tag" id="hudShot">SHOT 1 • HOOK</span>
+        </div>
+        <span id="hudTime">0.0s / 14.5s</span>
+      </div>
+      <div class="story-pill" id="hudStoryPill">
+        <strong id="hudAct">ACT 1 • PARADOX HOOK</strong>
+        <span id="hudBridge">SUBVERTED_ACTION</span>
+      </div>
+      <div class="meter-bar"><div id="speechMeterFill"></div></div>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div>
+        <h1>Diorama Explainer Engine</h1>
+        <small>v1.3 • No-Code JSON Scene Editor</small>
+      </div>
+      <button class="btn active" id="btnAudioToggle">Sound: ON</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabEpisode">Timeline</button>
+      <button class="tab-btn" id="tabEditor">JSON Editor</button>
+      <button class="tab-btn" id="tabAudio">Audio/TTS</button>
+      <button class="tab-btn" id="tabSandbox">Sandbox</button>
+    </div>
+
+    <!-- ==================== TAB 1: TIMELINE ==================== -->
+    <div id="panelEpisode" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <h2>Template Episode (Zero-Code)</h2>
+        <select id="templateSelect">
+          <option value="ep01_prison_heist">Ep 01 • The Prisoner Who Tunneled Into a Bank</option>
+          <option value="ep02_space_flush">Ep 02 • Why Astronauts Can't Flush in Space</option>
+          <option value="ep03_spike_effect">Ep 03 • The Spike Effect (Urban Psychology)</option>
+        </select>
+        <div id="bridgeNoteBox" style="font-size:11px; color:#c8d6ea; line-height:1.35; background:#0b101a; padding:8px; border-radius:8px; border:1px solid var(--border);"></div>
+      </div>
+
+      <div class="card">
+        <h2>Playback & Deterministic Scrubber</h2>
+        <div class="row">
+          <button class="btn primary" id="btnPlayPause" style="flex:1;">Pause</button>
+          <button class="btn" id="btnReset">0:00</button>
+          <button class="btn" id="btnTestSfx">SFX</button>
+        </div>
+        <canvas id="waveformCanvas" width="380" height="54"></canvas>
+        <label class="field">
+          Timeline Scrubber
+          <input type="range" id="timelineSlider" min="0" max="14.5" step="0.033" value="0" />
+        </label>
+        <div class="grid-2" id="shotButtons"></div>
+      </div>
+
+      <div class="card">
+        <h2>Export Video (Audio + Baked Captions)</h2>
+        <div class="grid-3">
+          <button class="btn" id="btnSnapshot">PNG</button>
+          <button class="btn" id="btnManifest">Sync JSON</button>
+          <button class="btn primary" id="btnExportWebM">Record WebM</button>
+        </div>
+        <div id="exportStatus" class="badge">Siap ekspor 9:16 + Audio (VO/BGM/SFX).</div>
+        <label class="field">
+          FFmpeg Convert to 1080x1920 MP4:
+          <div class="code-box" id="ffmpegCmd"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: NO-CODE JSON SCENE EDITOR ==================== -->
+    <div id="panelEditor" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <h2>1. Shot Manager (Edit Tanpa Kode JS)</h2>
+        <div class="shot-pill-list" id="editorShotPills"></div>
+        <div class="grid-3">
+          <button class="btn primary" id="btnAddShot">+ Shot</button>
+          <button class="btn" id="btnDupShot">Duplikat</button>
+          <button class="btn danger" id="btnDelShot">Hapus</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Visual Shot Inspector (<span id="editingShotLabel">Shot 1</span>)</h2>
+        <div class="grid-2">
+          <label class="field">Label Shot
+            <input type="text" id="edLabel" />
+          </label>
+          <label class="field">Durasi (detik)
+            <input type="number" id="edDur" min="0.8" max="20" step="0.1" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">Set Diorama 3D
+            <select id="edSetType"></select>
+          </label>
+          <label class="field">Biome Lighting
+            <select id="edBiome"></select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">Camera Preset
+            <select id="edCamPreset"></select>
+          </label>
+          <label class="field">Act & Story Bridge
+            <select id="edAct">
+              <option value="ACT 1 • PARADOX HOOK">Act 1 • Paradox Hook</option>
+              <option value="ACT 2 • CONTEXT ANCHOR">Act 2 • Context Anchor</option>
+              <option value="ACT 3 • YOU SEE PIVOT">Act 3 • "You See" Pivot</option>
+              <option value="ACT 4 • IRONIC PAYOFF">Act 4 • Ironic Payoff</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">Karakter #1 Kulit
+            <select id="edCharSkin"></select>
+          </label>
+          <label class="field">Karakter #1 Pose
+            <select id="edCharPose">
+              <option value="idle">Idle</option>
+              <option value="dig">Digging (Sekop)</option>
+              <option value="crawl">Crawling</option>
+              <option value="walk">Walking</option>
+              <option value="hold_prop">Hold Prop</option>
+              <option value="celebrate">Celebrate</option>
+              <option value="shocked">Shocked</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-3">
+          <label class="field">Ekspresi
+            <select id="edCharExpr"></select>
+          </label>
+          <label class="field">Topi
+            <select id="edCharHat">
+              <option value="none">None</option>
+              <option value="beanie">Beanie</option>
+              <option value="guard_cap">Topi Sipir</option>
+              <option value="helmet">Helm WWI</option>
+              <option value="robber_mask">Masker</option>
+            </select>
+          </label>
+          <label class="field">Prop
+            <select id="edCharProp">
+              <option value="none">None</option>
+              <option value="shovel">Sekop</option>
+              <option value="money_bag">Karung</option>
+              <option value="lunchbox">Bekal</option>
+              <option value="mug">Cangkir</option>
+              <option value="flashlight">Senter</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">Captions (1 baris = 1 chunk otomatis bagi rata durasi)
+          <textarea id="edCaptionsText" style="min-height:60px;"></textarea>
+        </label>
+        <button class="btn primary" id="btnApplyForm">Terapkan Perubahan Shot → Live 3D</button>
+      </div>
+
+      <div class="card">
+        <h2>3. Raw Episode JSON (Import / Export / Paste dari AI)</h2>
+        <textarea id="rawJsonTextarea" class="json-box" spellcheck="false"></textarea>
+        <div class="grid-3">
+          <button class="btn primary" id="btnApplyRawJson">Apply JSON</button>
+          <button class="btn" id="btnDownloadJson">Download .json</button>
+          <button class="btn" id="btnImportJsonBtn">Import .json</button>
+        </div>
+        <input type="file" id="importJsonFile" accept=".json,application/json" class="hidden" />
+        <div id="jsonStatus" class="badge">JSON valid • Hot-reload siap.</div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: AUDIO & TTS BEAT SYNC ==================== -->
+    <div id="panelAudio" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <h2>1. Voiceover / TTS Track (.mp3 / .wav)</h2>
+        <div class="row">
+          <input type="file" id="voFileInput" accept="audio/*" style="font-size:11px;" />
+          <button class="btn" id="btnClearVo">Clear</button>
+        </div>
+        <div id="voStatus" style="font-size:11px; color:var(--cyan);">Belum ada file VO (pakai syllable sync otomatis).</div>
+        <div class="grid-2">
+          <label class="field">Volume VO <input type="range" id="volVo" min="0" max="1.5" step="0.05" value="1.0" /></label>
+          <button class="btn" id="btnWebSpeech" style="margin-top:12px;">Audisi Web Speech</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Script / SRT / Word-JSON → Caption Sync</h2>
+        <textarea id="transcriptInput">He dug a tunnel under his prison cell. Yet it didn't lead to freedom. You see, the guards were in on it. Even the fake tree was armor.</textarea>
+        <div class="grid-2">
+          <label class="field">WPM Pacing (<span id="wpmVal">185</span>)
+            <input type="range" id="wpmSlider" min="140" max="220" step="5" value="185" />
+          </label>
+          <label class="field">Kata / Chunk
+            <select id="chunkWordsSel">
+              <option value="2">1–2 Kata (Cepat)</option>
+              <option value="3" selected>1–3 Kata (Style Bible)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <label class="check"><input type="checkbox" id="chkSnapBeat" checked /> Snap Beat Grid</label>
+          <label class="check"><input type="checkbox" id="chkFitVo" checked /> Fit Durasi VO</label>
+        </div>
+        <div class="grid-2">
+          <button class="btn primary" id="btnCompileTranscript">Sync Captions</button>
+          <button class="btn" id="btnResetDemoCaptions">Reset Shot Caps</button>
+        </div>
+        <div id="transcriptStatus" class="badge">Siap kompilasi Script / SRT / JSON.</div>
+      </div>
+
+      <div class="card">
+        <h2>3. BGM, BPM Grid & Motion Beat Sync</h2>
+        <div class="row">
+          <input type="file" id="bgmFileInput" accept="audio/*" style="font-size:11px;" />
+          <button class="btn" id="btnClearBgm">Clear</button>
+        </div>
+        <div class="grid-3">
+          <label class="field">BPM <input type="number" id="bpmInput" min="60" max="200" value="122" /></label>
+          <button class="btn" id="btnTapBpm" style="margin-top:13px;">Tap BPM</button>
+          <button class="btn" id="btnAutoBpm" style="margin-top:13px;">Auto BPM</button>
+        </div>
+        <div class="grid-2">
+          <label class="field">Beat Offset (ms) <input type="number" id="beatOffsetMs" step="10" value="0" /></label>
+          <label class="field">Volume BGM <input type="range" id="volBgm" min="0" max="1" step="0.02" value="0.32" /></label>
+        </div>
+        <label class="field">Beat Camera Pulse & Bounce (<span id="pulseVal">45%</span>)
+          <input type="range" id="beatPulseSlider" min="0" max="1" step="0.05" value="0.45" />
+        </label>
+        <div class="grid-2">
+          <label class="check"><input type="checkbox" id="chkSynthBgm" checked /> Synth BGM</label>
+          <label class="check"><input type="checkbox" id="chkSfx" checked /> Procedural SFX</label>
+        </div>
+        <label class="check"><input type="checkbox" id="chkMouthSync" checked /> Stepped 2.5D Mouth Talking Sync</label>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: CHARACTER SANDBOX ==================== -->
+    <div id="panelSandbox" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <h2>Palet Kulit (Krem & Coklat)</h2>
+        <div class="skin-grid" id="skinGrid"></div>
+        <div class="grid-2">
+          <button class="btn active" id="btnLimbCharcoal">Limb: Charcoal</button>
+          <button class="btn" id="btnLimbSkin">Limb: Match Skin</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ekspresi, Pose & Aksesori</h2>
+        <div class="grid-2">
+          <label class="field">Ekspresi <select id="selExpr"></select></label>
+          <label class="field">Pose
+            <select id="selPose">
+              <option value="idle">Idle</option>
+              <option value="dig">Digging</option>
+              <option value="crawl">Crawling</option>
+              <option value="walk">Walking</option>
+              <option value="hold_prop">Hold Prop</option>
+              <option value="celebrate">Celebrate</option>
+              <option value="shocked">Shocked</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">Topi / Masker
+            <select id="selHat">
+              <option value="beanie">Beanie</option>
+              <option value="guard_cap">Topi Sipir</option>
+              <option value="helmet">Helm WWI</option>
+              <option value="robber_mask">Masker</option>
+              <option value="none">Tanpa Topi</option>
+            </select>
+          </label>
+          <label class="field">Prop Kanan
+            <select id="selProp">
+              <option value="shovel">Sekop</option>
+              <option value="money_bag">Karung Uang</option>
+              <option value="lunchbox">Kotak Bekal</option>
+              <option value="mug">Cangkir</option>
+              <option value="flashlight">Senter</option>
+              <option value="none">Kosong</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">Biome Lighting <select id="selBiome"></select></label>
+        <label class="check"><input type="checkbox" id="chkSandboxTalk" checked /> Preview Mulut Bicara (Stepped 10fps)</label>
+        <label class="field">Test Caption <input type="text" id="inputCaption" value="Sandbox 360°" /></label>
+      </div>
+
+      <div class="card">
+        <h2>Noodle Limb IK Tester (Tangan Kanan)</h2>
+        <label class="check"><input type="checkbox" id="chkManualArm" /> Aktifkan Kontrol Manual IK</label>
+        <label class="field">Target X <input type="range" id="armX" min="-0.3" max="0.95" step="0.02" value="0.42" /></label>
+        <label class="field">Target Y <input type="range" id="armY" min="-0.1" max="1.15" step="0.02" value="0.46" /></label>
+        <label class="field">Target Z <input type="range" id="armZ" min="-0.4" max="0.75" step="0.02" value="0.28" /></label>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import {
+      DioramaEngine,
+      SKIN_PALETTE,
+      EXPRESSIONS,
+      BIOME_PRESETS,
+      SET_TYPES,
+      CAMERA_PRESETS,
+      EPISODE_TEMPLATES,
+      createBlankShotTemplate,
+      autoCompileTranscript,
+    } from './src/engine.js';
+
+    const engine = new DioramaEngine({
+      canvas: document.getElementById('glCanvas'),
+      captionEl: document.getElementById('captionOverlay'),
+      dissolveEl: document.getElementById('dissolveVeil'),
+      width: 540,
+      height: 960,
+    });
+
+    const unlockOnce = () => {
+      engine.unlockAudio();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce);
+    window.addEventListener('keydown', unlockOnce);
+
+    // HUD Refs
+    const hudShot = document.getElementById('hudShot');
+    const hudTime = document.getElementById('hudTime');
+    const hudAct = document.getElementById('hudAct');
+    const hudBridge = document.getElementById('hudBridge');
+    const hudStoryPill = document.getElementById('hudStoryPill');
+    const bridgeNoteBox = document.getElementById('bridgeNoteBox');
+    const beatLed = document.getElementById('beatLed');
+    const speechMeterFill = document.getElementById('speechMeterFill');
+    const waveformCanvas = document.getElementById('waveformCanvas');
+    const timelineSlider = document.getElementById('timelineSlider');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnAudioToggle = document.getElementById('btnAudioToggle');
+    const exportStatus = document.getElementById('exportStatus');
+    const shotButtons = document.getElementById('shotButtons');
+
+    // Editor Refs
+    const rawJsonTextarea = document.getElementById('rawJsonTextarea');
+    const jsonStatus = document.getElementById('jsonStatus');
+    const editorShotPills = document.getElementById('editorShotPills');
+    let selectedShotIdx = 0;
+
+    // Populate editor select options
+    const edSetType = document.getElementById('edSetType');
+    SET_TYPES.forEach((s) => {
+      const o = document.createElement('option');
+      o.value = s.key;
+      o.textContent = s.label;
+      edSetType.appendChild(o);
+    });
+
+    const edBiome = document.getElementById('edBiome');
+    const selBiome = document.getElementById('selBiome');
+    for (const [k, v] of Object.entries(BIOME_PRESETS)) {
+      [edBiome, selBiome].forEach((sel) => {
+        const o = document.createElement('option');
+        o.value = k;
+        o.textContent = v.label;
+        sel.appendChild(o);
+      });
+    }
+
+    const edCamPreset = document.getElementById('edCamPreset');
+    for (const [k, v] of Object.entries(CAMERA_PRESETS)) {
+      const o = document.createElement('option');
+      o.value = k;
+      o.textContent = v.label;
+      edCamPreset.appendChild(o);
+    }
+
+    const edCharSkin = document.getElementById('edCharSkin');
+    for (const token of Object.values(SKIN_PALETTE)) {
+      const o = document.createElement('option');
+      o.value = token.key;
+      o.textContent = token.label;
+      edCharSkin.appendChild(o);
+    }
+
+    const edCharExpr = document.getElementById('edCharExpr');
+    const selExpr = document.getElementById('selExpr');
+    for (const ex of EXPRESSIONS) {
+      [edCharExpr, selExpr].forEach((sel) => {
+        const o = document.createElement('option');
+        o.value = ex;
+        o.textContent = ex.toUpperCase();
+        if (sel === selExpr && ex === 'smug') o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+
+    // Sync UI whenever an episode JSON is compiled
+    function refreshEpisodeUI(compiled) {
+      timelineSlider.max = engine.director.duration.toFixed(2);
+      timelineSlider.value = 0;
+      document.getElementById('bpmInput').value = engine.audioSync.bpm;
+      document.getElementById('ffmpegCmd').textContent = engine.exporter.getFFmpegConvertCommand(30);
+
+      // Rebuild timeline jump buttons
+      shotButtons.innerHTML = '';
+      for (const s of engine.director.shots) {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = s.label;
+        b.onclick = () => {
+          engine.unlockAudio();
+          engine.seek(s.startSec + 0.02);
+          timelineSlider.value = s.startSec;
+          updateStoryHud(s);
+        };
+        shotButtons.appendChild(b);
+      }
+
+      // Sync JSON Editor
+      rawJsonTextarea.value = JSON.stringify(compiled.spec, null, 2);
+      selectedShotIdx = Math.min(selectedShotIdx, Math.max(0, compiled.spec.shots.length - 1));
+      renderEditorShotPills();
+      loadShotIntoForm(selectedShotIdx);
+
+      if (engine.director.shots[0]) updateStoryHud(engine.director.shots[0]);
+    }
+
+    function updateStoryHud(shot) {
+      if (!shot) return;
+      const sb = shot.storyBeat || {};
+      hudAct.textContent = sb.act || 'SCENE';
+      hudBridge.textContent = sb.bridgeType || 'HARD_CUT';
+      bridgeNoteBox.innerHTML = `<strong>${sb.act || shot.label}</strong> (${sb.bridgeType || 'CUT'}):<br/>${sb.bridgeNote || 'Tidak ada catatan bridging.'}`;
+    }
+
+    function renderEditorShotPills() {
+      editorShotPills.innerHTML = '';
+      const shots = engine.currentEpisodeJson.shots || [];
+      shots.forEach((s, idx) => {
+        const b = document.createElement('button');
+        b.className = `btn ${idx === selectedShotIdx ? 'active' : ''}`;
+        b.textContent = `#${idx + 1} (${s.durationSec}s)`;
+        b.onclick = () => {
+          selectedShotIdx = idx;
+          renderEditorShotPills();
+          loadShotIntoForm(idx);
+          const rtShot = engine.director.shots[idx];
+          if (rtShot) {
+            engine.pause();
+            btnPlayPause.textContent = 'Play';
+            engine.seek(rtShot.startSec + 0.15);
+            updateStoryHud(rtShot);
+          }
+        };
+        editorShotPills.appendChild(b);
+      });
+    }
+
+    function loadShotIntoForm(idx) {
+      const s = engine.currentEpisodeJson.shots[idx];
+      if (!s) return;
+      document.getElementById('editingShotLabel').textContent = `Shot #${idx + 1}`;
+      document.getElementById('edLabel').value = s.label || '';
+      document.getElementById('edDur').value = s.durationSec ?? 3.5;
+      edSetType.value = s.set?.type || 'prison_cell';
+      edBiome.value = s.biome || 'institutional';
+      edCamPreset.value = s.cameraPreset || 'stage_push';
+      document.getElementById('edAct').value = s.storyBeat?.act || 'ACT 1 • PARADOX HOOK';
+
+      const c0 = (s.characters && s.characters[0]) || {};
+      edCharSkin.value = c0.skin || 'cream_warm';
+      document.getElementById('edCharPose').value = c0.pose || 'idle';
+      edCharExpr.value = c0.expression || 'neutral';
+      document.getElementById('edCharHat').value = c0.hat || 'none';
+      document.getElementById('edCharProp').value = c0.rightProp || 'none';
+
+      document.getElementById('edCaptionsText').value = (s.captions || []).map((c) => c.text).join('\n');
+    }
+
+    function applyJsonWithFeedback(nextSpec) {
+      try {
+        const compiled = engine.loadEpisodeFromJson(nextSpec);
+        jsonStatus.className = 'badge';
+        jsonStatus.textContent = `JSON valid • ${compiled.shots.length} shot (${engine.director.duration.toFixed(1)}s) dimuat ke 3D.`;
+        return true;
+      } catch (err) {
+        jsonStatus.className = 'badge err';
+        jsonStatus.textContent = `Error JSON: ${err.message}`;
+        return false;
+      }
+    }
+
+    engine.onEpisodeLoaded = refreshEpisodeUI;
+    refreshEpisodeUI(engine.episode);
+
+    // Visual form Apply button
+    document.getElementById('btnApplyForm').onclick = () => {
+      const spec = JSON.parse(JSON.stringify(engine.currentEpisodeJson));
+      const s = spec.shots[selectedShotIdx];
+      if (!s) return;
+
+      const dur = Math.max(0.8, parseFloat(document.getElementById('edDur').value) || 3.2);
+      s.label = document.getElementById('edLabel').value.trim() || s.label;
+      s.durationSec = dur;
+      s.biome = edBiome.value;
+      s.set = { ...(s.set || {}), type: edSetType.value };
+      s.cameraPreset = edCamPreset.value;
+      delete s.camera; // Let chosen camera preset take clean control
+      s.storyBeat = { ...(s.storyBeat || {}), act: document.getElementById('edAct').value };
+
+      if (!Array.isArray(s.characters) || !s.characters.length) {
+        s.characters = [{ name: 'Hero', posFrom: [0, 0, 0.15], rotY: 0.15, talkSync: true }];
+      }
+      const c0 = s.characters[0];
+      c0.skin = edCharSkin.value;
+      c0.pose = document.getElementById('edCharPose').value;
+      c0.expression = edCharExpr.value;
+      c0.hat = document.getElementById('edCharHat').value;
+      c0.rightProp = document.getElementById('edCharProp').value;
+      delete c0.expressionAfter;
+      delete c0.poseAfter;
+
+      // Split caption lines evenly across shot duration
+      const lines = document.getElementById('edCaptionsText').value
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length) {
+        const step = dur / lines.length;
+        s.captions = lines.map((text, i) => ({
+          start: Number((i * step).toFixed(2)),
+          end: Number(((i + 1) * step).toFixed(2)),
+          text,
+        }));
+      } else {
+        s.captions = [];
+      }
+
+      if (applyJsonWithFeedback(spec)) {
+        const rtShot = engine.director.shots[selectedShotIdx];
+        if (rtShot) engine.seek(rtShot.startSec + 0.1);
+      }
+    };
+
+    // Add / Duplicate / Delete Shots
+    document.getElementById('btnAddShot').onclick = () => {
+      const spec = JSON.parse(JSON.stringify(engine.currentEpisodeJson));
+      spec.shots.push(createBlankShotTemplate(spec.shots.length + 1));
+      selectedShotIdx = spec.shots.length - 1;
+      applyJsonWithFeedback(spec);
+    };
+    document.getElementById('btnDupShot').onclick = () => {
+      const spec = JSON.parse(JSON.stringify(engine.currentEpisodeJson));
+      const copy = JSON.parse(JSON.stringify(spec.shots[selectedShotIdx]));
+      copy.id = `${copy.id}_copy_${Date.now().toString().slice(-3)}`;
+      copy.label = `${copy.label} (Copy)`;
+      spec.shots.splice(selectedShotIdx + 1, 0, copy);
+      selectedShotIdx += 1;
+      applyJsonWithFeedback(spec);
+    };
+    document.getElementById('btnDelShot').onclick = () => {
+      const spec = JSON.parse(JSON.stringify(engine.currentEpisodeJson));
+      if (spec.shots.length <= 1) {
+        jsonStatus.className = 'badge err';
+        jsonStatus.textContent = 'Minimal harus ada 1 shot di episode.';
+        return;
+      }
+      spec.shots.splice(selectedShotIdx, 1);
+      selectedShotIdx = Math.max(0, selectedShotIdx - 1);
+      applyJsonWithFeedback(spec);
+    };
+
+    // Raw JSON Apply / Import / Download
+    document.getElementById('btnApplyRawJson').onclick = () => {
+      try {
+        const parsed = JSON.parse(rawJsonTextarea.value);
+        applyJsonWithFeedback(parsed);
+      } catch (err) {
+        jsonStatus.className = 'badge err';
+        jsonStatus.textContent = `Syntax JSON salah: ${err.message}`;
+      }
+    };
+    document.getElementById('btnDownloadJson').onclick = () => {
+      const blob = new Blob([JSON.stringify(engine.currentEpisodeJson, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `episode-${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    };
+    const importJsonFile = document.getElementById('importJsonFile');
+    document.getElementById('btnImportJsonBtn').onclick = () => importJsonFile.click();
+    importJsonFile.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        const parsed = JSON.parse(txt);
+        selectedShotIdx = 0;
+        applyJsonWithFeedback(parsed);
+      } catch (err) {
+        jsonStatus.className = 'badge err';
+        jsonStatus.textContent = `Gagal import file JSON: ${err.message}`;
+      }
+    };
+
+    // Template Switcher
+    document.getElementById('templateSelect').onchange = (e) => {
+      const tpl = EPISODE_TEMPLATES[e.target.value];
+      if (tpl) {
+        selectedShotIdx = 0;
+        applyJsonWithFeedback(tpl);
+      }
+    };
+
+    // Playback & Audio Controls
+    btnAudioToggle.onclick = () => {
+      engine.unlockAudio();
+      const nextMuted = !engine.audioSync.muted;
+      engine.audioSync.setMuted(nextMuted);
+      btnAudioToggle.textContent = nextMuted ? 'Sound: OFF' : 'Sound: ON';
+      btnAudioToggle.classList.toggle('active', !nextMuted);
+    };
+
+    engine.onTick = ({ shot, audioState }) => {
+      const cur = engine.director.currentTime;
+      timelineSlider.value = cur.toFixed(2);
+      hudShot.textContent = shot.label.toUpperCase();
+      hudTime.textContent = `${cur.toFixed(1)}s / ${engine.director.duration.toFixed(1)}s`;
+      updateStoryHud(shot);
+
+      if (audioState) {
+        const pulse = audioState.beatState.downbeatPulse;
+        beatLed.style.background = audioState.beatState.isDownbeat ? '#ff9f1c' : '#56ccf2';
+        beatLed.style.opacity = (0.25 + pulse * 0.75).toFixed(2);
+        beatLed.style.transform = `scale(${(0.9 + pulse * 0.45).toFixed(2)})`;
+        speechMeterFill.style.width = `${Math.round(audioState.speechLevel * 100)}%`;
+      }
+      engine.audioSync.drawWaveformVisualizer(waveformCanvas, cur, engine.director.duration);
+    };
+
+    btnPlayPause.onclick = () => {
+      if (engine.isPlaying) {
+        engine.pause();
+        btnPlayPause.textContent = 'Play';
+      } else {
+        engine.play();
+        btnPlayPause.textContent = 'Pause';
+      }
+    };
+    document.getElementById('btnReset').onclick = () => {
+      engine.seek(0);
+      timelineSlider.value = 0;
+    };
+    document.getElementById('btnTestSfx').onclick = () => {
+      engine.unlockAudio();
+      engine.audioSync.sfx.play('shovel_hit', 0.8);
+      setTimeout(() => engine.audioSync.sfx.play('pop', 0.65), 180);
+    };
+    timelineSlider.oninput = (e) => {
+      engine.pause();
+      btnPlayPause.textContent = 'Play';
+      const t = parseFloat(e.target.value);
+      engine.seek(t);
+      const active = engine.director.getActiveShot(t);
+      if (active) {
+        hudShot.textContent = active.label.toUpperCase();
+        updateStoryHud(active);
+      }
+      hudTime.textContent = `${t.toFixed(1)}s / ${engine.director.duration.toFixed(1)}s`;
+      engine.audioSync.drawWaveformVisualizer(waveformCanvas, t, engine.director.duration);
+    };
+
+    // Export Controls
+    document.getElementById('btnSnapshot').onclick = () => engine.exporter.downloadSnapshot(`diorama-${Date.now()}.png`);
+    document.getElementById('btnManifest').onclick = () => engine.exporter.downloadSyncManifest(`diorama-sync-manifest.json`);
+    document.getElementById('btnExportWebM').onclick = async () => {
+      engine.unlockAudio();
+      exportStatus.textContent = 'Merekam WebM + Audio (VO/BGM/SFX)...';
+      await engine.exporter.recordEpisodeWebM({
+        fps: 30,
+        includeAudio: true,
+        onProgress: (pct, cur, dur) => {
+          exportStatus.textContent = `Recording ${pct}% (${cur.toFixed(1)}s / ${dur.toFixed(1)}s)...`;
+        },
+      });
+      exportStatus.textContent = 'Selesai! File .webm (video + audio) telah diunduh.';
+    };
+
+    // Audio & TTS Controls
+    const voStatus = document.getElementById('voStatus');
+    document.getElementById('voFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      voStatus.textContent = 'Memproses audio VO & envelope 60Hz...';
+      try {
+        const info = await engine.audioSync.loadVoiceoverFile(file);
+        voStatus.textContent = `Loaded VO: ${info.name} (${info.duration.toFixed(2)}s)`;
+        engine.audioSync.drawWaveformVisualizer(waveformCanvas, engine.director.currentTime, engine.director.duration);
+      } catch (err) {
+        voStatus.textContent = `Gagal decode audio: ${err.message}`;
+      }
+    };
+    document.getElementById('btnClearVo').onclick = () => {
+      engine.audioSync.clearVoiceover();
+      document.getElementById('voFileInput').value = '';
+      voStatus.textContent = 'VO dihapus (kembali ke syllable sync otomatis).';
+    };
+    document.getElementById('volVo').oninput = (e) => engine.audioSync.setVolumes({ vo: parseFloat(e.target.value) });
+    document.getElementById('btnWebSpeech').onclick = () => {
+      const txt = document.getElementById('transcriptInput').value.trim();
+      const wpm = parseInt(document.getElementById('wpmSlider').value, 10);
+      engine.audioSync.previewWebSpeech(txt, { rate: wpm / 165 });
+    };
+
+    const wpmSlider = document.getElementById('wpmSlider');
+    wpmSlider.oninput = () => { document.getElementById('wpmVal').textContent = wpmSlider.value; };
+    document.getElementById('btnCompileTranscript').onclick = () => {
+      const raw = document.getElementById('transcriptInput').value;
+      const fitVo = document.getElementById('chkFitVo').checked;
+      const targetDur = fitVo && engine.audioSync.voBuffer ? engine.audioSync.voBuffer.duration : engine.director.duration;
+      const compiled = autoCompileTranscript(raw, {
+        wpm: parseInt(wpmSlider.value, 10),
+        maxWordsPerChunk: parseInt(document.getElementById('chunkWordsSel').value, 10),
+        targetDurationSec: fitVo ? targetDur : null,
+        snapToBeat: document.getElementById('chkSnapBeat').checked,
+        bpm: engine.audioSync.bpm,
+        beatOffsetSec: engine.audioSync.beatOffsetSec,
+      });
+      engine.director.setGlobalCaptions(compiled.captions);
+      document.getElementById('transcriptStatus').textContent =
+        `Synced ${compiled.captions.length} chunks (${compiled.format.toUpperCase()}) • ${compiled.totalDuration.toFixed(1)}s`;
+      engine.seek(0);
+    };
+    document.getElementById('btnResetDemoCaptions').onclick = () => {
+      engine.director.setGlobalCaptions(null);
+      document.getElementById('transcriptStatus').textContent = 'Kembali ke caption bawaan JSON Episode.';
+      engine.seek(engine.director.currentTime);
+    };
+
+    const bpmInput = document.getElementById('bpmInput');
+    bpmInput.oninput = () => { engine.audioSync.bpm = Math.max(40, Math.min(240, parseFloat(bpmInput.value) || 120)); };
+    document.getElementById('beatOffsetMs').oninput = (e) => { engine.audioSync.beatOffsetSec = (parseFloat(e.target.value) || 0) / 1000; };
+    document.getElementById('volBgm').oninput = (e) => engine.audioSync.setVolumes({ bgm: parseFloat(e.target.value) });
+    document.getElementById('beatPulseSlider').oninput = (e) => {
+      const val = parseFloat(e.target.value);
+      engine.audioSync.beatCameraPulse = val;
+      document.getElementById('pulseVal').textContent = `${Math.round(val * 100)}%`;
+    };
+    document.getElementById('chkSynthBgm').onchange = (e) => { engine.audioSync.synthBgmEnabled = e.target.checked; };
+    document.getElementById('chkSfx').onchange = (e) => { engine.audioSync.sfxEnabled = e.target.checked; };
+    document.getElementById('chkMouthSync').onchange = (e) => { engine.audioSync.mouthSyncEnabled = e.target.checked; };
+
+    const tapTimes = [];
+    document.getElementById('btnTapBpm').onclick = () => {
+      engine.unlockAudio();
+      engine.audioSync.sfx.play('beat_tick', 0.5);
+      const now = performance.now();
+      if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes.length = 0;
+      tapTimes.push(now);
+      if (tapTimes.length > 6) tapTimes.shift();
+      if (tapTimes.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+        const bpm = Math.round(60000 / (sum / (tapTimes.length - 1)));
+        bpmInput.value = bpm;
+        engine.audioSync.bpm = bpm;
+      }
+    };
+    document.getElementById('bgmFileInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const info = await engine.audioSync.loadBgmFile(file);
+      bpmInput.value = info.detectedBpm;
+      engine.audioSync.bpm = info.detectedBpm;
+      document.getElementById('chkSynthBgm').checked = false;
+      exportStatus.textContent = `Loaded BGM: ${info.name} (~${info.detectedBpm} BPM)`;
+    };
+    document.getElementById('btnClearBgm').onclick = () => {
+      engine.audioSync.clearBgm();
+      document.getElementById('bgmFileInput').value = '';
+      document.getElementById('chkSynthBgm').checked = true;
+      engine.audioSync.synthBgmEnabled = true;
+    };
+    document.getElementById('btnAutoBpm').onclick = () => {
+      const targetBuf = engine.audioSync.bgmBuffer || engine.audioSync.voBuffer;
+      if (!targetBuf) return alert('Upload file BGM terlebih dahulu untuk Auto-BPM.');
+      const bpm = engine.audioSync.estimateBPMFromBuffer(targetBuf);
+      bpmInput.value = bpm;
+      engine.audioSync.bpm = bpm;
+    };
+
+    // 4 Mode Tabs
+    const tabs = [
+      { btn: document.getElementById('tabEpisode'), panel: document.getElementById('panelEpisode'), mode: 'episode' },
+      { btn: document.getElementById('tabEditor'),  panel: document.getElementById('panelEditor'),  mode: 'episode' },
+      { btn: document.getElementById('tabAudio'),   panel: document.getElementById('panelAudio'),   mode: 'episode' },
+      { btn: document.getElementById('tabSandbox'), panel: document.getElementById('panelSandbox'), mode: 'sandbox' },
+    ];
+    tabs.forEach((t) => {
+      t.btn.onclick = () => {
+        tabs.forEach((o) => {
+          o.btn.classList.toggle('active', o === t);
+          o.panel.classList.toggle('hidden', o !== t);
+        });
+        hudStoryPill.style.display = t.mode === 'sandbox' ? 'none' : 'flex';
+        if (t.mode === 'sandbox') hudShot.textContent = 'SANDBOX • DRAG TO ORBIT 360°';
+        engine.setMode(t.mode);
+      };
+    });
+
+    // Sandbox Controls
+    const skinGrid = document.getElementById('skinGrid');
+    for (const token of Object.values(SKIN_PALETTE)) {
+      const chip = document.createElement('button');
+      chip.className = `skin-chip ${token.key === 'cream_warm' ? 'active' : ''}`;
+      chip.innerHTML = `<span class="swatch" style="background:${token.baseHex}"></span><span>${token.label}</span>`;
+      chip.onclick = () => {
+        skinGrid.querySelectorAll('.skin-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        engine.sandboxChar.setSkin(token.key);
+      };
+      skinGrid.appendChild(chip);
+    }
+
+    const btnLimbCharcoal = document.getElementById('btnLimbCharcoal');
+    const btnLimbSkin = document.getElementById('btnLimbSkin');
+    btnLimbCharcoal.onclick = () => {
+      btnLimbCharcoal.classList.add('active');
+      btnLimbSkin.classList.remove('active');
+      engine.sandboxChar.setLimbColorMode('charcoal');
+    };
+    btnLimbSkin.onclick = () => {
+      btnLimbSkin.classList.add('active');
+      btnLimbCharcoal.classList.remove('active');
+      engine.sandboxChar.setLimbColorMode('skin');
+    };
+    selExpr.onchange = (e) => engine.sandboxChar.setExpression(e.target.value);
+    selBiome.onchange = (e) => engine.lighting.applyBiome(e.target.value);
+    document.getElementById('selPose').onchange = (e) => { engine.sandboxPose = e.target.value; };
+    document.getElementById('selHat').onchange = (e) => engine.sandboxChar.setHat(e.target.value);
+    document.getElementById('selProp').onchange = (e) => engine.sandboxChar.setProp('right', e.target.value);
+    document.getElementById('chkSandboxTalk').onchange = (e) => { engine.sandboxTalkDemo = e.target.checked; };
+    document.getElementById('inputCaption').oninput = (e) => engine.captionOverlay.setText(e.target.value, 1.0);
+
+    const syncArm = () => {
+      engine.sandboxManualArm = document.getElementById('chkManualArm').checked;
+      engine.sandboxArmTarget.x = parseFloat(document.getElementById('armX').value);
+      engine.sandboxArmTarget.y = parseFloat(document.getElementById('armY').value);
+      engine.sandboxArmTarget.z = parseFloat(document.getElementById('armZ').value);
+    };
+    ['chkManualArm', 'armX', 'armY', 'armZ'].forEach((id) => {
+      document.getElementById(id).oninput = syncArm;
+    });
+
+    engine.startLoop();
+  </script>
+</body>
+</html>
